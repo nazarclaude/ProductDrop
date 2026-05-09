@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import type { AnalysisReport } from "@/lib/types";
 import ResultDisplay from "./ResultDisplay";
 
@@ -56,11 +56,20 @@ export default function AnalyzerApp() {
     setError(null);
     try {
       const state = await fileToImageState(files[0]);
-      setImage(state);
+      setImage((prev) => {
+        if (prev?.preview) URL.revokeObjectURL(prev.preview);
+        return state;
+      });
     } catch (err) {
       setError((err as Error).message);
     }
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (image?.preview) URL.revokeObjectURL(image.preview);
+    };
+  }, [image?.preview]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
